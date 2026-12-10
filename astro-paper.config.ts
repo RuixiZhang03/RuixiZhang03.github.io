@@ -4,11 +4,11 @@ export default defineAstroPaperConfig({
   site: {
     url: "https://ruixizhang03.github.io/",
     title: "Ruixi Zhang",
-    description: "Ruixi Zhang is a second-year Master's student exploring ML systems, AI infrastructure, and efficient LLM computation.",
+    description: "Ruixi Zhang is a master's student at the Institute of Computing Technology, CAS, writing about GPU kernels, cluster scheduling and ML systems.",
     author: "张睿曦 (Ruixi Zhang)",
     profile: "https://ruixizhang03.github.io",
     ogImage: "default-og.jpg",
-    lang: "zh",
+    lang: "en",
     timezone: "Asia/Shanghai",
     dir: "ltr",
   },
@@ -23,8 +23,7 @@ export default defineAstroPaperConfig({
     showArchives: true,
     showBackButton: true,
     editPost: {
-      enabled: true,
-      url: "https://github.com/RuixiZhang03/RuixiZhang03.github.io/edit/main/",
+      enabled: false,
     },
     search: "pagefind",
   },

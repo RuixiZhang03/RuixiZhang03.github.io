@@ -73,7 +73,17 @@ const {
   hideEditPost,
 } = post.data;
 
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+
+const tocHeadings = headings.filter(heading => heading.depth <= 3);
+
+const body = post.body ?? "";
+const words = body
+  .replace(/```[\s\S]*?```/g, " ")
+  .replace(/<[^>]+>/g, " ")
+  .split(/\s+/)
+  .filter(Boolean).length;
+const readingMinutes = Math.max(1, Math.round(words / 220));
 
 let ogImageUrl: string | undefined;
 
@@ -108,70 +118,140 @@ const ogImage = ogImageUrl
 
   <BackButton />
 
-  <main
-    id="main-content"
-    class:list={["app-layout", { "mt-8": !config.features.showBackButton }]}
-    data-pagefind-body
-  >
-    <h1
-      style={{ viewTransitionName: toTransitionName(post.id) }}
-      class="text-accent inline-block text-2xl font-bold sm:text-3xl"
-    >
-      {title}
-    </h1>
+  <main id="main-content" data-pagefind-body>
+    <header class="wrap article-head">
+      <div class="article-kicker" data-pagefind-ignore>
+        <span data-pagefind-meta="date">
+          <Datetime {pubDatetime} {modDatetime} {timezone} />
+        </span>
+        <span class="dot" aria-hidden="true"></span>
+        <span>{readingMinutes} min read</span>
+      </div>
 
-    <div class="my-2 flex items-center gap-2">
-      <Datetime {pubDatetime} {modDatetime} {timezone} size="lg" />
-      <span
-        aria-hidden="true"
-        class:list={[
-          "text-muted-foreground max-sm:hidden",
-          { hidden: !config.features.editPost?.enabled || hideEditPost },
-        ]}
+      <h1
+        class="article-title"
+        data-pagefind-meta="title"
+        style={{ viewTransitionName: toTransitionName(post.id) }}
       >
-        |
-      </span>
-      <EditPost {hideEditPost} {post} class="max-sm:hidden" />
+        {title}
+      </h1>
+
+      {description && <p class="article-desc">{description}</p>}
+    </header>
+
+    <div class="wrap article-shell">
+      <div class="article-body">
+        <article id="article" class="prose">
+          <Content />
+        </article>
+
+        <div class="article-foot">
+          <div class="article-foot-row">
+            <ul class="tag-list">
+              {
+                tags.map(tag => (
+                  <Tag tag={slugifyStr(tag)} tagName={tag} size="sm" />
+                ))
+              }
+            </ul>
+            <ShareLinks />
+          </div>
+          <EditPost {hideEditPost} {post} />
+        </div>
+
+        <AdjacentPostNav {prevPost} {nextPost} />
+      </div>
+
+      {
+        tocHeadings.length > 1 && (
+          <aside class="toc" aria-label="On this page">
+            <p class="toc-label">On this page</p>
+            <ul>
+              {tocHeadings.map(heading => (
+                <li class={`depth-${heading.depth}`}>
+                  <a href={`#${heading.slug}`}>{heading.text}</a>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        )
+      }
     </div>
 
-    <article
-      id="article"
-      class:list={[
-        "mt-8 w-full",
-        "app-prose max-w-app",
-        "prose-pre:bg-(--shiki-light-bg) dark:prose-pre:bg-(--shiki-dark-bg)",
-      ]}
-    >
-      <Content />
-    </article>
-
-    <hr class="my-8 border-dashed" />
-
-    <EditPost class="sm:hidden" {hideEditPost} {post} />
-
     <BackToTopButton />
-
-    <ul class="mt-4 mb-8 flex flex-wrap gap-4 sm:my-8">
-      {tags.map(tag => <Tag tag={slugifyStr(tag)} tagName={tag} size="sm" />)}
-    </ul>
-
-    <ShareLinks />
-
-    <hr class="my-8 border-dashed" />
-
-    <AdjacentPostNav {prevPost} {nextPost} />
   </main>
+
   <Footer />
 </PostLayout>
 
-<script is:inline data-astro-rerun>
+<style>
+  #main-content {
+    flex: 1 0 auto;
+  }
+  .article-foot :global(.share-row) {
+    margin-left: auto;
+  }
+</style>
+
+<script>
+  /* ----------------------------------------------------------------
+     Table of contents scroll-spy
+     ---------------------------------------------------------------- */
+  let tocObserver: IntersectionObserver | null = null;
+
+  function initToc() {
+    tocObserver?.disconnect();
+    tocObserver = null;
+
+    const links = Array.from(
+      document.querySelectorAll<HTMLAnchorElement>(".toc a")
+    );
+    if (links.length === 0) return;
+
+    const byId = new Map<string, HTMLAnchorElement>();
+    for (const link of links) {
+      const id = decodeURIComponent(link.hash.replace(/^#/, ""));
+      if (id) byId.set(id, link);
+    }
+
+    const headings = Array.from(
+      document.querySelectorAll<HTMLElement>("#article h2, #article h3")
+    ).filter(heading => byId.has(heading.id));
+
+    if (headings.length === 0) return;
+
+    const setActive = (id: string) => {
+      for (const link of links) link.classList.remove("active");
+      byId.get(id)?.classList.add("active");
+    };
+
+    tocObserver = new IntersectionObserver(
+      entries => {
+        const visible = entries
+          .filter(entry => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length > 0) setActive(visible[0].target.id);
+      },
+      { rootMargin: "-88px 0px -65% 0px", threshold: 0 }
+    );
+
+    for (const heading of headings) tocObserver.observe(heading);
+  }
+
+  document.addEventListener("astro:page-load", initToc);
+  initToc();
+
+  /* ----------------------------------------------------------------
+     Reading progress bar
+     ---------------------------------------------------------------- */
   function createProgressBar() {
+    if (document.querySelector(".progress-container")) return;
+
     const progressContainer = document.createElement("div");
-    progressContainer.className =
-      "progress-container fixed top-0 z-10 h-1 w-full bg-background";
+    progressContainer.className = "progress-container";
 
     const progressBar = document.createElement("div");
-    progressBar.className = "progress-bar h-1 w-0 bg-accent";
+    progressBar.className = "progress-bar";
     progressBar.id = "myBar";
 
     progressContainer.appendChild(progressBar);
@@ -186,95 +266,84 @@ const ogImage = ogImageUrl
       const height =
         document.documentElement.scrollHeight -
         document.documentElement.clientHeight;
-      const scrolled = (winScroll / height) * 100;
-      if (document) {
-        const myBar = document.getElementById("myBar");
-        if (myBar) {
-          myBar.style.width = scrolled + "%";
-        }
+      const scrolled = height > 0 ? (winScroll / height) * 100 : 0;
+      const myBar = document.getElementById("myBar");
+      if (myBar) {
+        myBar.style.width = scrolled + "%";
       }
     });
   }
   updateScrollProgress();
 
+  /* ----------------------------------------------------------------
+     Heading anchors
+     ---------------------------------------------------------------- */
   function addHeadingLinks() {
-    const headings = Array.from(
-      document.querySelectorAll("h2, h3, h4, h5, h6")
-    );
-    for (const heading of headings) {
-      heading.classList.add("group");
-      const link = document.createElement("a");
-      link.className =
-        "heading-link ms-2 no-underline opacity-75 md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100";
-      link.href = "#" + heading.id;
+    const article = document.getElementById("article");
+    if (!article) return;
 
-      const span = document.createElement("span");
-      span.ariaHidden = "true";
-      span.innerText = "#";
-      link.appendChild(span);
+    const headings = Array.from(article.querySelectorAll("h2, h3, h4, h5, h6"));
+    for (const heading of headings) {
+      if (heading.querySelector(".heading-link")) continue;
+      const link = document.createElement("a");
+      link.className = "heading-link";
+      link.href = "#" + heading.id;
+      link.setAttribute("aria-label", "Link to this section");
+      link.textContent = "#";
       heading.appendChild(link);
     }
   }
   addHeadingLinks();
 
+  /* ----------------------------------------------------------------
+     Copy buttons on code blocks
+     ---------------------------------------------------------------- */
   function attachCopyButtons() {
     const copyButtonLabel = "Copy";
-    const codeBlocks = Array.from(document.querySelectorAll("pre"));
+    const codeBlocks = Array.from(document.querySelectorAll("#article pre"));
 
     for (const codeBlock of codeBlocks) {
+      if (codeBlock.parentElement?.querySelector(".copy-code")) continue;
+
       const wrapper = document.createElement("div");
       wrapper.style.position = "relative";
 
-      const computedStyle = getComputedStyle(codeBlock);
-      const hasFileNameOffset =
-        computedStyle.getPropertyValue("--file-name-offset").trim() !== "";
-
-      const topClass = hasFileNameOffset
-        ? "top-(--file-name-offset)"
-        : "-top-3";
-
       const copyButton = document.createElement("button");
-      copyButton.className = `copy-code absolute end-3 ${topClass} rounded bg-muted border border-muted px-2 py-1 text-xs leading-4 text-foreground font-medium`;
+      copyButton.className = "copy-code";
+      copyButton.type = "button";
       copyButton.innerHTML = copyButtonLabel;
       codeBlock.setAttribute("tabindex", "0");
       codeBlock.appendChild(copyButton);
 
-      codeBlock?.parentNode?.insertBefore(wrapper, codeBlock);
+      codeBlock.parentNode?.insertBefore(wrapper, codeBlock);
       wrapper.appendChild(codeBlock);
 
       copyButton.addEventListener("click", async () => {
-        await copyCode(codeBlock, copyButton);
+        const code = codeBlock.querySelector("code");
+        await navigator.clipboard.writeText(code?.innerText ?? "");
+        copyButton.innerText = "Copied";
+        setTimeout(() => {
+          copyButton.innerText = copyButtonLabel;
+        }, 700);
       });
-    }
-
-    async function copyCode(block, button) {
-      const code = block.querySelector("code");
-      const text = code?.innerText;
-
-      await navigator.clipboard.writeText(text ?? "");
-
-      button.innerText = "Copied";
-
-      setTimeout(() => {
-        button.innerText = copyButtonLabel;
-      }, 700);
     }
   }
   attachCopyButtons();
 
-  /** Accessible image lightbox for article images. */
+  /* ----------------------------------------------------------------
+     Accessible image lightbox
+     ---------------------------------------------------------------- */
   function initLightbox() {
-    const article = document.getElementById("article");
-    if (!article) return;
+    const articleEl = document.getElementById("article");
+    if (!articleEl) return;
+    const article: HTMLElement = articleEl;
 
     const prefersReducedMotion = () =>
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    let overlay = null;
-    let lastFocused = null;
+    let overlay: HTMLDivElement | null = null;
+    let lastFocused: HTMLElement | null = null;
 
-    // Defer attribute mutations so they don't push the LCP timestamp.
-    // Event listeners below use delegation and don't need the attributes to exist yet.
     requestAnimationFrame(() => {
       const images = Array.from(article.querySelectorAll("img"));
       for (const image of images) {
@@ -289,9 +358,9 @@ const ogImage = ogImageUrl
       }
     });
 
-    function open(src, alt, trigger) {
+    function open(src: string, alt: string, trigger?: Element | null) {
       if (overlay) return;
-      lastFocused = trigger ?? document.activeElement;
+      lastFocused = (trigger as HTMLElement) ?? document.activeElement;
 
       overlay = document.createElement("div");
       overlay.setAttribute("role", "dialog");
@@ -318,6 +387,7 @@ const ogImage = ogImageUrl
         "max-h-[90dvh] max-w-[90dvw] cursor-default object-contain";
 
       overlay.append(closeButton, image);
+
       overlay.addEventListener("click", e => {
         if (e.target === overlay && currentScale <= 1) close();
       });
@@ -347,14 +417,14 @@ const ogImage = ogImageUrl
       overlay.addEventListener(
         "touchstart",
         e => {
-          const t = e.touches;
-          if (t.length === 2) {
+          const touches = e.touches;
+          if (touches.length === 2) {
             initialDist = Math.hypot(
-              t[1].clientX - t[0].clientX,
-              t[1].clientY - t[0].clientY
+              touches[1].clientX - touches[0].clientX,
+              touches[1].clientY - touches[0].clientY
             );
             initialScale = currentScale;
-          } else if (t.length === 1) {
+          } else if (touches.length === 1) {
             const now = Date.now();
             if (now - lastTapTime < 300) {
               e.preventDefault();
@@ -367,15 +437,15 @@ const ogImage = ogImageUrl
                 applyTransform();
               }
               lastTapTime = 0;
-              panStartX = t[0].clientX;
-              panStartY = t[0].clientY;
+              panStartX = touches[0].clientX;
+              panStartY = touches[0].clientY;
               panStartTranslateX = translateX;
               panStartTranslateY = translateY;
             } else {
               lastTapTime = now;
               if (currentScale > 1) {
-                panStartX = t[0].clientX;
-                panStartY = t[0].clientY;
+                panStartX = touches[0].clientX;
+                panStartY = touches[0].clientY;
                 panStartTranslateX = translateX;
                 panStartTranslateY = translateY;
               }
@@ -388,54 +458,34 @@ const ogImage = ogImageUrl
       overlay.addEventListener(
         "touchmove",
         e => {
-          const t = e.touches;
-          if (t.length === 2) {
+          const touches = e.touches;
+          if (touches.length === 2) {
             e.preventDefault();
             const dist = Math.hypot(
-              t[1].clientX - t[0].clientX,
-              t[1].clientY - t[0].clientY
+              touches[1].clientX - touches[0].clientX,
+              touches[1].clientY - touches[0].clientY
             );
             currentScale = Math.min(
               4,
               Math.max(1, initialScale * (dist / initialDist))
             );
             applyTransform();
-          } else if (t.length === 1) {
-            if (currentScale > 1) {
-              e.preventDefault();
-              translateX =
-                panStartTranslateX + (t[0].clientX - panStartX) / currentScale;
-              translateY =
-                panStartTranslateY + (t[0].clientY - panStartY) / currentScale;
-              const maxX = Math.max(
-                0,
-                (image.clientWidth - overlay.clientWidth / currentScale) / 2
-              );
-              const maxY = Math.max(
-                0,
-                (image.clientHeight - overlay.clientHeight / currentScale) / 2
-              );
-              translateX = Math.min(maxX, Math.max(-maxX, translateX));
-              translateY = Math.min(maxY, Math.max(-maxY, translateY));
-              applyTransform();
-            } else {
-              e.preventDefault();
-            }
+          } else if (touches.length === 1 && currentScale > 1) {
+            e.preventDefault();
+            translateX =
+              panStartTranslateX +
+              (touches[0].clientX - panStartX) / currentScale;
+            translateY =
+              panStartTranslateY +
+              (touches[0].clientY - panStartY) / currentScale;
+            applyTransform();
           }
         },
         { passive: false }
       );
 
-      overlay.addEventListener("touchend", e => {
-        if (e.touches.length === 0 && currentScale <= 1.05) {
-          resetTransform();
-        }
-      });
-
-      overlay.addEventListener("touchcancel", e => {
-        if (e.touches.length === 0 && currentScale <= 1.05) {
-          resetTransform();
-        }
+      overlay.addEventListener("touchend", () => {
+        if (currentScale <= 1.05) resetTransform();
       });
 
       document.body.appendChild(overlay);
@@ -449,7 +499,7 @@ const ogImage = ogImageUrl
 
     function close() {
       if (!overlay) return;
-      const el = overlay;
+      const element = overlay;
       overlay = null;
       window.__closeLightbox = null;
 
@@ -459,76 +509,39 @@ const ogImage = ogImageUrl
       lastFocused = null;
 
       if (prefersReducedMotion()) {
-        el.remove();
+        element.remove();
         return;
       }
-      const remove = () => el.remove();
-      el.addEventListener("transitionend", remove, { once: true });
-      setTimeout(remove, 250); // fallback in case transitionend never fires
-      el.classList.remove("opacity-100");
+      const remove = () => element.remove();
+      element.addEventListener("transitionend", remove, { once: true });
+      setTimeout(remove, 250);
+      element.classList.remove("opacity-100");
     }
 
-    function onKeyDown(e) {
-      if (e.key === "Escape") {
-        close();
-      } else if (e.key === "Tab") {
-        trapFocus(e);
-      }
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") close();
     }
 
-    // Keep keyboard focus inside the open dialog.
-    function trapFocus(e) {
-      if (!overlay) return;
-      const focusables = overlay.querySelectorAll(
-        'a[href], button, [tabindex]:not([tabindex="-1"])'
-      );
-      if (focusables.length === 0) return;
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    }
-
-    function triggerFromEvent(e) {
-      const image = e.target.closest("img");
+    function triggerFromEvent(e: Event) {
+      const image = (e.target as HTMLElement).closest("img");
       if (!image || !article.contains(image) || image.closest("a")) return null;
       return image;
-    }
-
-    function activate(image) {
-      open(image.currentSrc || image.src, image.alt, image);
     }
 
     article.addEventListener("click", e => {
       const image = triggerFromEvent(e);
       if (!image) return;
       e.preventDefault();
-      activate(image);
+      open(image.currentSrc || image.src, image.alt, image);
     });
 
     article.addEventListener("keydown", e => {
-      if (e.key !== "Enter" && e.key !== " " && e.key !== "Spacebar") return;
+      if (e.key !== "Enter" && e.key !== " ") return;
       const image = triggerFromEvent(e);
       if (!image) return;
       e.preventDefault();
-      activate(image);
+      open(image.currentSrc || image.src, image.alt, image);
     });
   }
   initLightbox();
-
-  if (!window.__lightboxSwapBound) {
-    window.__lightboxSwapBound = true;
-    document.addEventListener("astro:before-swap", () =>
-      window.__closeLightbox?.()
-    );
-  }
-
-  document.addEventListener("astro:after-swap", () =>
-    window.scrollTo({ left: 0, top: 0, behavior: "instant" })
-  );
 </script>

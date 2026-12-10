@@ -2,9 +2,7 @@
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import timezone from "dayjs/plugin/timezone";
-import IconCalendar from "@/assets/icons/IconCalendar.svg";
 import config from "@/config";
-import { useTranslations } from "@/i18n";
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
@@ -20,12 +18,9 @@ type Props = {
 const {
   pubDatetime,
   modDatetime,
-  size = "sm",
   class: className = "",
   timezone: postTimezone,
 } = Astro.props;
-
-const t = useTranslations(Astro.currentLocale);
 
 const isModified = modDatetime && modDatetime > pubDatetime;
 
@@ -33,33 +28,23 @@ const datetime = dayjs(isModified ? modDatetime : pubDatetime).tz(
   postTimezone ?? config.site.timezone
 );
 
-const locale = Astro.currentLocale ?? config.site.lang;
-const date =
-  locale === "zh"
-    ? datetime.format("YYYY 年 M 月 D 日")
-    : datetime.format("D MMM, YYYY");
+const date = datetime.format("YYYY.MM.DD");
 ---
 
-<div
-  class:list={["text-muted-foreground flex items-center gap-x-2", className]}
+<time
+  class:list={["post-date", className]}
+  datetime={datetime.toISOString()}
+  title={isModified ? `Updated ${datetime.format("D MMM YYYY")}` : undefined}
 >
-  <IconCalendar
-    class:list={[
-      "inline-block size-6 min-w-5.5",
-      { "scale-90": size === "sm" },
-    ]}
-  />
-  {
-    isModified && (
-      <span class:list={["text-sm", { "sm:text-base": size === "lg" }]}>
-        {t.post.updatedAt}:
-      </span>
-    )
+  {date}
+</time>
+
+<style>
+  .post-date {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.04em;
+    color: var(--muted-ink);
+    white-space: nowrap;
   }
-  <time
-    class:list={["text-sm", { "sm:text-base": size === "lg" }]}
-    datetime={datetime.toISOString()}
-  >
-    {date}
-  </time>
-</div>
+</style>

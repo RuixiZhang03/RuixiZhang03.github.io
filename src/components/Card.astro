@@ -6,26 +6,47 @@ import Datetime from "./Datetime.astro";
 
 type Props = {
   variant?: "h2" | "h3";
+  showDate?: boolean;
 } & CollectionEntry<"posts">;
 
-const { variant: Heading = "h2", id, data, filePath } = Astro.props;
+const {
+  variant: Heading = "h2",
+  showDate = true,
+  id,
+  data,
+  filePath,
+} = Astro.props;
 
-const { title, description, ...props } = data;
+const { title, description, pubDatetime, modDatetime, timezone, tags } = data;
 ---
 
-<li class="my-4">
-  <a
-    href={getPostUrl(id, filePath, Astro.currentLocale)}
-    class:list={[
-      "text-accent inline-block text-lg font-medium",
-      "decoration-dashed underline-offset-4 hover:underline",
-      "focus-visible:no-underline focus-visible:underline-offset-0",
-    ]}
-  >
-    <Heading transition:name={toTransitionName(id)}>
-      {title}
-    </Heading>
+<li class="post-row">
+  <a href={getPostUrl(id, filePath, Astro.currentLocale)} class="post-row-link">
+    {
+      showDate && (
+        <Datetime
+          class="post-row-date"
+          {pubDatetime}
+          {modDatetime}
+          {timezone}
+        />
+      )
+    }
+    <div class="post-row-body">
+      <Heading class="post-row-title" transition:name={toTransitionName(id)}>
+        {title}
+      </Heading>
+      {description && <p class="post-row-desc">{description}</p>}
+      {
+        tags?.length > 0 && (
+          <p class="post-row-meta">
+            {tags.map(tag => (
+              <span>#{tag}</span>
+            ))}
+          </p>
+        )
+      }
+    </div>
+    <span class="post-row-arrow" aria-hidden="true">&#8599;</span>
   </a>
-  <Datetime {...props} />
-  <p>{description}</p>
 </li>

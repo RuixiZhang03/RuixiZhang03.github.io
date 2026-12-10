@@ -9,6 +9,7 @@ import Card from "@/components/Card.astro";
 import Footer from "@/components/Footer.astro";
 import Pagination from "@/components/Pagination.astro";
 import { getSortedPosts } from "@/utils/getSortedPosts";
+import { getAssetPath } from "@/utils/withBase";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
 
@@ -21,6 +22,7 @@ const { page } = Astro.props;
 
 const locale = Astro.currentLocale ?? config.site.lang;
 const t = useTranslations(locale);
+const pagefindBundlePath = getAssetPath("pagefind/");
 ---
 
 <Layout title={`${t.pages.postsTitle} | ${config.site.title}`}>
@@ -28,13 +30,226 @@ const t = useTranslations(locale);
 
   <Breadcrumb />
 
-  <Main pageTitle={t.pages.postsTitle} pageDesc={t.pages.postsDesc}>
-    <ul>
+  <Main
+    pageTitle={t.pages.postsTitle}
+    pageDesc={t.pages.postsDesc}
+    kicker={`${page.total} ${page.total === 1 ? "note" : "notes"}`}
+  >
+    <div class="posts-toolbar">
+      <label class="search-field" for="posts-search">
+        <svg
+          class="search-icon"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.5-3.5"></path>
+        </svg>
+        <input
+          id="posts-search"
+          type="search"
+          placeholder="Search notes"
+          autocomplete="off"
+          spellcheck="false"
+          aria-describedby="search-status"
+          data-bundle-path={pagefindBundlePath}
+        />
+        <kbd class="search-kbd" aria-hidden="true">/</kbd>
+      </label>
+    </div>
+
+    <ul class="post-list" id="post-list">
       {page.data.map(data => <Card {...data} />)}
     </ul>
+
+    <div id="search-results" class="post-list search-results" hidden></div>
+
+    <p class="search-status" id="search-status" aria-live="polite"></p>
   </Main>
 
   <Pagination {page} />
 
   <Footer noMarginTop={page.lastPage > 1} />
 </Layout>
+
+<script>
+  interface PagefindResult {
+    data: () => Promise<{
+      url: string;
+      excerpt: string;
+      meta: Record<string, string>;
+    }>;
+  }
+
+  type PagefindModule = {
+    search: (query: string) => Promise<{ results: PagefindResult[] }>;
+  };
+
+  let pagefind: PagefindModule | null = null;
+  let loading: Promise<unknown> | null = null;
+
+  function initInlineSearch() {
+    const input = document.getElementById(
+      "posts-search"
+    ) as HTMLInputElement | null;
+    if (!input || input.dataset.bound === "true") return;
+    input.dataset.bound = "true";
+
+    const list = document.getElementById("post-list") as HTMLElement;
+    const results = document.getElementById("search-results") as HTMLElement;
+    const status = document.getElementById("search-status") as HTMLElement;
+    const pagination = document.querySelector(".pagination");
+
+    const bundlePath = input.dataset.bundlePath ?? "/pagefind/";
+    const params = new URLSearchParams(window.location.search);
+
+    const setStatus = (text: string, visible = true) => {
+      status.textContent = text;
+      status.style.display = visible ? "block" : "none";
+    };
+
+    const clearResults = () => {
+      results.hidden = true;
+      results.innerHTML = "";
+      list.hidden = false;
+      pagination?.classList.remove("is-hidden");
+      setStatus("", false);
+    };
+
+    async function getIndex(): Promise<PagefindModule | null> {
+      if (pagefind) return pagefind;
+      if (!loading) {
+        loading = import(/* @vite-ignore */ `${bundlePath}pagefind.js`)
+          .then(mod => {
+            pagefind = (mod.default ?? mod) as PagefindModule;
+            return pagefind;
+          })
+          .catch(() => {
+            loading = null;
+            return null;
+          });
+      }
+      await loading;
+      return pagefind;
+    }
+
+    type ResultData = Awaited<ReturnType<PagefindResult["data"]>>;
+
+    function renderResults(items: ResultData[], query: string) {
+      results.innerHTML = "";
+
+      if (items.length === 0) {
+        results.hidden = true;
+        list.hidden = true;
+        return;
+      }
+
+      list.hidden = true;
+      results.hidden = false;
+
+      for (const item of items) {
+        const li = document.createElement("li");
+        li.className = "post-row";
+        const date = item.meta.date ?? "";
+        li.innerHTML = `
+          <a class="post-row-link" href="${item.url}">
+            <time class="post-row-date">${date}</time>
+            <div class="post-row-body">
+              <h3 class="post-row-title">${item.meta.title ?? item.url}</h3>
+              <p class="post-row-desc">${item.excerpt}</p>
+            </div>
+            <span class="post-row-arrow" aria-hidden="true">↗</span>
+          </a>`;
+        results.appendChild(li);
+      }
+    }
+
+    let timer: number | undefined;
+
+    async function runSearch(rawQuery: string) {
+      const query = rawQuery.trim();
+
+      if (query === "") {
+        params.delete("q");
+      } else {
+        params.set("q", query);
+      }
+
+      const search = params.toString();
+      const nextUrl = search
+        ? `${window.location.pathname}?${search}`
+        : window.location.pathname;
+      history.replaceState(history.state, "", nextUrl);
+
+      if (query === "") {
+        clearResults();
+        return;
+      }
+
+      setStatus("Searching…");
+      const index = await getIndex();
+
+      if (!index) {
+        setStatus(
+          "Search index is unavailable in development — run a production build, then reload."
+        );
+        return;
+      }
+
+      const found = await index.search(query);
+      const data = await Promise.all(
+        found.results.slice(0, 20).map(result => result.data())
+      );
+
+      renderResults(data, query);
+      pagination?.classList.add("is-hidden");
+      setStatus(
+        data.length === 0
+          ? `No notes match “${query}”`
+          : `${data.length} ${data.length === 1 ? "note" : "notes"} for “${query}”`
+      );
+    }
+
+    input.addEventListener("input", () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => runSearch(input.value), 180);
+    });
+
+    input.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        input.value = "";
+        runSearch("");
+        input.blur();
+      }
+    });
+
+    document.addEventListener("keydown", event => {
+      const target = event.target as HTMLElement | null;
+      const typing =
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable);
+
+      if (event.key === "/" && !typing) {
+        event.preventDefault();
+        input.focus();
+        input.select();
+      }
+    });
+
+    const initial = params.get("q");
+    if (initial) {
+      input.value = initial;
+      runSearch(initial);
+    } else {
+      setStatus("", false);
+    }
+  }
+
+  document.addEventListener("astro:after-swap", initInlineSearch);
+  initInlineSearch();
+</script>

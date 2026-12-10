@@ -3,10 +3,10 @@ import type { UIStrings } from "../types";
 export default {
   nav: {
     home: "Home",
-    posts: "Posts",
+    posts: "Writing",
     tags: "Tags",
     about: "About",
-    archives: "Archives",
+    archives: "Archive",
     search: "Search",
   },
   post: {
@@ -39,19 +39,20 @@ export default {
   },
   pages: {
     tagTitle: "Tag",
-    tagDesc: "All the articles with the tag",
+    tagDesc: "Notes tagged",
 
     tagsTitle: "Tags",
-    tagsDesc: "All the tags used in posts.",
+    tagsDesc: "Topics I keep coming back to.",
 
-    postsTitle: "Posts",
-    postsDesc: "All the articles I've posted.",
+    postsTitle: "Writing",
+    postsDesc:
+      "Notes on kernels, schedulers, compilers and whatever else I am trying to understand.",
 
-    archivesTitle: "Archives",
-    archivesDesc: "All the articles I've archived.",
+    archivesTitle: "Archive",
+    archivesDesc: "Everything published here, newest first.",
 
     searchTitle: "Search",
-    searchDesc: "Search any article ...",
+    searchDesc: "Search every note on this site.",
   },
   a11y: {
     skipToContent: "Skip to content",

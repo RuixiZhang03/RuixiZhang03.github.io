@@ -1,6 +1,4 @@
 ---
-import IconChevronLeft from "@/assets/icons/IconChevronLeft.svg";
-import LinkButton from "@/components/LinkButton.astro";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
@@ -11,15 +9,14 @@ const t = useTranslations(locale);
 
 {
   config.features.showBackButton && (
-    <div class="app-layout flex items-center justify-start">
-      <LinkButton
+    <div class="wrap">
+      <a
         id="back-button"
-        href={getRelativeLocaleUrl(locale, "")}
-        class="focus-outline hover:text-foreground/75 -ms-2 mt-8 mb-2"
+        class="back-link"
+        href={getRelativeLocaleUrl(locale, "posts")}
       >
-        <IconChevronLeft class="inline-block size-6 rtl:rotate-180" />
-        <span>{t.post.goBack}</span>
-      </LinkButton>
+        <span aria-hidden="true">&larr;</span> {t.nav.posts}
+      </a>
     </div>
   )
 }

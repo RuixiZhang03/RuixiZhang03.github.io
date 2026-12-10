@@ -16,73 +16,42 @@ const path = stripLocale(
 );
 const active = (segment: string) =>
   path === segment || path.startsWith(`${segment}/`);
+
+// Search lives inside /posts (inline search), so it is not a nav item.
+const items = [
+  { href: "posts", label: t.nav.posts },
+  { href: "archives", label: t.nav.archives },
+  { href: "tags", label: t.nav.tags },
+  { href: "about", label: t.nav.about },
+];
 ---
 
 <a id="skip-to-content" href="#main-content" class="skip-link">
   {t.a11y.skipToContent}
 </a>
 
-<header class="app-layout site-header">
-  <a class="site-name" href={getRelativeLocaleUrl(locale, "")}>{site.title}</a>
-  <nav aria-label="Main navigation">
-    <a
-      href={getRelativeLocaleUrl(locale, "posts")}
-      data-underline="posts"
-      aria-current={active("/posts") ? "page" : undefined}
-      >Posts{
-        active("/posts") && (
-          <IconUnderline class="nav-underline" aria-hidden="true" />
-        )
-      }</a
-    >
-    <a
-      href={getRelativeLocaleUrl(locale, "tags")}
-      data-underline="tags"
-      aria-current={active("/tags") ? "page" : undefined}
-      >Tags{
-        active("/tags") && (
-          <IconUnderline class="nav-underline" aria-hidden="true" />
-        )
-      }</a
-    >
-    {
-      features.showArchives && (
-        <a
-          href={getRelativeLocaleUrl(locale, "archives")}
-          data-underline="archives"
-          aria-current={active("/archives") ? "page" : undefined}
-        >
-          Archive
-          {active("/archives") && (
-            <IconUnderline class="nav-underline" aria-hidden="true" />
-          )}
-        </a>
-      )
-    }
-    {
-      features.search !== false && (
-        <a
-          href={getRelativeLocaleUrl(locale, "search")}
-          data-underline="search"
-          aria-current={active("/search") ? "page" : undefined}
-        >
-          Search
-          {active("/search") && (
-            <IconUnderline class="nav-underline" aria-hidden="true" />
-          )}
-        </a>
-      )
-    }
-    <a
-      href={getRelativeLocaleUrl(locale, "about")}
-      data-underline="about"
-      aria-current={active("/about") ? "page" : undefined}
-      >About{
-        active("/about") && (
-          <IconUnderline class="nav-underline" aria-hidden="true" />
-        )
-      }</a
-    >
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href={getRelativeLocaleUrl(locale, "")}>
+      <span class="brand-mark" aria-hidden="true">rz</span>
+      {site.title}
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+      {
+        items.map(({ href, label }) => (
+          <a
+            href={getRelativeLocaleUrl(locale, href)}
+            data-underline={href}
+            aria-current={active(`/${href}`) ? "page" : undefined}
+          >
+            {label}
+            {active(`/${href}`) && (
+              <IconUnderline class="nav-underline" aria-hidden="true" />
+            )}
+          </a>
+        ))
+      }
+    </nav>
     {
       features.lightAndDarkMode && (
         <button
@@ -97,7 +66,7 @@ const active = (segment: string) =>
         </button>
       )
     }
-  </nav>
+  </div>
 </header>
 
 <script>

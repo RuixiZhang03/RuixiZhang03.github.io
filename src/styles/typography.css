@@ -1,138 +1,335 @@
 @plugin "@tailwindcss/typography";
 
-@layer base {
-  /* ===== Override default Tailwind Typography styles ===== */
-  .app-prose {
-    @apply prose;
+/* ==================================================================
+   Article prose — long-form reading styles.
+   Everything is scoped to `.prose` so component styling stays untouched.
+   ================================================================== */
 
-    h1,
-    h2,
-    h3,
-    h4,
-    th {
-      @apply text-foreground mb-3;
-    }
+.prose {
+  font-size: 1.03rem;
+  line-height: 1.78;
+  color: color-mix(in srgb, var(--ink) 94%, var(--muted-ink));
+  max-width: none;
+}
 
-    h3 {
-      @apply italic;
-    }
+.prose > *:first-child {
+  margin-top: 0;
+}
 
-    p,
-    strong,
-    ol,
-    ul,
-    figcaption,
-    table,
-    code {
-      @apply text-foreground;
-    }
+.prose p {
+  margin: 0 0 1.35em;
+}
 
-    a {
-      @apply text-foreground hover:text-accent wrap-break-word decoration-dashed underline-offset-4 focus-visible:no-underline;
-    }
+.prose strong {
+  font-weight: 600;
+  color: var(--ink);
+}
 
-    ul {
-      @apply overflow-x-clip;
-    }
+.prose em {
+  font-style: italic;
+}
 
-    li {
-      @apply marker:text-accent;
-    }
+.prose a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  transition:
+    color 0.18s ease,
+    text-decoration-color 0.18s ease,
+    background-color 0.18s ease;
+}
+.prose a:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
 
-    hr {
-      @apply border-border;
-    }
+.prose h2,
+.prose h3,
+.prose h4 {
+  color: var(--ink);
+  letter-spacing: -0.01em;
+  scroll-margin-top: calc(var(--header-h) + 1.5rem);
+}
 
-    img {
-      @apply border-border mx-auto border;
-    }
+.prose h2 {
+  margin: 2.6em 0 0.7em;
+  padding-top: 0.6em;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.78rem;
+  line-height: 1.25;
+}
 
-    img[role="button"] {
-      @apply cursor-zoom-in;
+.prose h3 {
+  margin: 2em 0 0.6em;
+  font-family: var(--font-sans);
+  font-size: 1.13rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
 
-      &:focus-visible {
-        @apply outline-2 outline-offset-2 outline-dashed;
-      }
-    }
+.prose h4 {
+  margin: 1.8em 0 0.5em;
+  font-size: 1rem;
+  font-weight: 600;
+}
 
-    figcaption {
-      @apply opacity-75;
-    }
+.prose ul,
+.prose ol {
+  margin: 0 0 1.35em;
+  padding-left: 1.35em;
+}
+.prose ul {
+  list-style: none;
+  padding-left: 1.15em;
+}
+.prose ul > li {
+  position: relative;
+  padding-left: 0.35em;
+}
+.prose ul > li::before {
+  content: "—";
+  position: absolute;
+  left: -1.15em;
+  color: var(--accent);
+  font-size: 0.9em;
+}
+.prose ol {
+  list-style: decimal;
+}
+.prose li {
+  margin: 0.35em 0;
+}
+.prose li > ul,
+.prose li > ol {
+  margin: 0.35em 0;
+}
+.prose li::marker {
+  color: var(--muted-ink);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
 
-    table {
-      th,
-      td {
-        @apply border-border border p-2;
-      }
+.prose blockquote {
+  margin: 1.9em 0;
+  padding: 0.2em 0 0.2em 1.4em;
+  border-left: 2px solid var(--accent);
+  font-family: var(--font-display);
+  font-size: 1.22rem;
+  line-height: 1.55;
+  color: var(--ink);
+  font-style: italic;
+}
+.prose blockquote p {
+  margin: 0 0 0.6em;
+}
+.prose blockquote p:last-child {
+  margin: 0;
+}
+.prose blockquote cite {
+  display: block;
+  margin-top: 0.5em;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-style: normal;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-ink);
+}
 
-      th {
-        @apply py-1.5;
-      }
+.prose hr {
+  margin: 3em auto;
+  border: 0;
+  border-top: 1px solid var(--line);
+  width: 100%;
+}
 
-      th[align="center"],
-      td[align="center"] {
-        text-align: center;
-      }
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  padding: 0.12em 0.38em;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--surface);
+  color: var(--ink);
+}
 
-      th[align="right"],
-      td[align="right"] {
-        text-align: right;
-      }
+.prose pre {
+  margin: 1.6em 0;
+  padding: 1.05rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  font-size: 0.83rem;
+  line-height: 1.62;
+  overflow-x: auto;
+  tab-size: 2;
+}
+.prose pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+}
 
-      th[align="left"],
-      td[align="left"] {
-        text-align: left;
-      }
-    }
+/* Shiki dual-theme output (defaultColor: false) */
+.prose .astro-code,
+.prose .astro-code span {
+  color: var(--shiki-light);
+  background-color: transparent;
+  font-style: var(--shiki-light-font-style);
+  font-weight: var(--shiki-light-font-weight);
+  text-decoration: var(--shiki-light-text-decoration);
+}
+[data-theme="dark"] .prose .astro-code,
+[data-theme="dark"] .prose .astro-code span {
+  color: var(--shiki-dark);
+  font-style: var(--shiki-dark-font-style);
+  font-weight: var(--shiki-dark-font-weight);
+  text-decoration: var(--shiki-dark-text-decoration);
+}
 
-    code {
-      @apply bg-muted/75 text-foreground rounded p-1 wrap-break-word before:content-none after:content-none;
-    }
+.prose .katex-display {
+  margin: 1.6em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.2em 0;
+}
 
-    .astro-code code {
-      @apply flex-[1_0_100%] bg-inherit p-0;
-    }
+.prose table {
+  width: 100%;
+  margin: 1.8em 0;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.prose thead {
+  border-bottom: 1px solid var(--line-strong);
+}
+.prose th {
+  padding: 0.55em 0.7em 0.55em 0;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-ink);
+}
+.prose td {
+  padding: 0.6em 0.7em 0.6em 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
 
-    blockquote {
-      @apply border-s-accent/80 wrap-break-word opacity-80;
-    }
+.prose img {
+  border-radius: 3px;
+  border: 1px solid var(--line);
+}
 
-    details:not(.callout) {
-      @apply text-foreground inline-block cursor-pointer select-none [&_p]:hidden [&_ul]:my-0!;
-    }
+.prose figure figcaption {
+  margin-top: 0.6em;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted-ink);
+}
 
-    summary {
-      @apply focus-visible:outline-accent focus-visible:no-underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dashed;
-    }
+.prose kbd {
+  font-family: var(--font-mono);
+  font-size: 0.78em;
+  padding: 0.1em 0.4em;
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  background: var(--paper);
+}
 
-    pre {
-      @apply focus-visible:outline-accent focus-visible:border-transparent focus-visible:outline-2 focus-visible:outline-dashed;
-    }
+/* Table of contents block inserted by remark-toc (collapsed by default) */
+.prose details {
+  margin: 1.8em 0;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--surface);
+  font-size: 0.9rem;
+}
+.prose details summary {
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-ink);
+}
+.prose details[open] summary {
+  margin-bottom: 0.6rem;
+}
+.prose details ul {
+  margin: 0;
+}
+
+/* ==================================================================
+   Academic CV list (used inside the About page)
+   ================================================================== */
+
+.cv-list {
+  margin: 1.4em 0 0.4em;
+}
+
+.cv-item {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  gap: 0 1.5rem;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--line);
+}
+.cv-item:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.cv-year {
+  padding-top: 0.15rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--muted-ink);
+  white-space: nowrap;
+}
+
+.cv-body {
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.cv-note {
+  color: var(--muted-ink);
+  font-size: 0.88rem;
+}
+
+@media (max-width: 620px) {
+  .cv-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.3rem;
   }
-
-  /* ===== Code Blocks & Syntax Highlighting ===== */
-  .astro-code {
-    @apply outline-border flex border bg-(--shiki-light-bg) text-(--shiki-light) [&_span]:text-(--shiki-light);
+  .cv-year {
+    padding-top: 0;
   }
+}
 
-  html[data-theme="dark"] .astro-code {
-    @apply bg-(--shiki-dark-bg) text-(--shiki-dark) [&_span]:text-(--shiki-dark);
+/* rehype-callouts inherit theme accents */
+.prose .callout {
+  border-radius: 3px;
+}
+
+@media (max-width: 620px) {
+  .prose {
+    font-size: 0.99rem;
+    line-height: 1.75;
   }
-
-  /* Styles for Shiki transformers */
-  /* https://shiki.style/packages/transformers */
-  .astro-code {
-    .line.diff.add {
-      @apply relative inline-block w-full bg-green-400/20 before:absolute before:-left-3 before:text-green-500 before:content-['+'];
-    }
-    .line.diff.remove {
-      @apply relative inline-block w-full bg-red-500/20 before:absolute before:-left-3 before:text-red-500 before:content-['-'];
-    }
-    .line.highlighted {
-      @apply inline-block w-full bg-slate-400/20;
-    }
-    .highlighted-word {
-      @apply border-border rounded-sm border px-0.5 py-px;
-    }
+  .prose h2 {
+    font-size: 1.55rem;
   }
 }

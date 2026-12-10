@@ -1,24 +1,42 @@
 ---
 title: "About"
-description: "About Ruixi Zhang, a Master's student working on ML systems and AI infrastructure."
+description: "Ruixi Zhang is a master's student at the Institute of Computing Technology, Chinese Academy of Sciences, working on GPU kernels, cluster scheduling and ML systems."
 ---
 
-Hi, I'm **Ruixi Zhang (张睿曦)**, a second-year Master's student in Computer Science at a research institute under the **Chinese Academy of Sciences**, based in Beijing.
+I'm a second-year master's student in computer science at the **Institute of Computing Technology, Chinese Academy of Sciences**, in Beijing. Before that I studied computer science at **Jilin University**.
 
-I am interested in how modern AI systems are built below the model API layer. My work and reading center on **ML systems**, **AI infrastructure**, and efficient computation for large language models.
+I care about what happens below the model API: how an attention kernel is tiled, why a job waits three hours in a scheduler queue, where generated code loses a fifth of its throughput. My work sits between a paper's idea and a machine that actually runs it.
 
-## What interests me
+## Research interests
 
-- **Attention on hardware:** how attention mechanisms map to GPUs, including FlashAttention-style kernels and sparse attention.
-- **Kernel engineering:** how operators are designed, tiled, profiled, and optimized for real workloads.
-- **Runtime systems:** how computation and memory movement are scheduled during training and inference.
-- **System–model co-design:** how architecture choices and system constraints influence each other.
+- **GPU kernels and attention** — tiling, memory hierarchy, and FlashAttention-style kernels.
+- **Cluster scheduling** — Slurm-based GPU clusters, operator scheduling, and contention for the same silicon.
+- **Compilers and code generation** — how DSLs lower to hardware, and where that lowering drops performance.
 
-I hope to help turn algorithmic ideas into efficient, scalable systems. I use this site to collect technical notes, share things I am learning, and occasionally write about other topics that catch my attention.
+## Education
 
-## Elsewhere
+<div class="cv-list">
+  <div class="cv-item">
+    <span class="cv-year">2025 – 2028 (expected)</span>
+    <span class="cv-body"><strong>M.S. in Computer Science</strong><br />Institute of Computing Technology, Chinese Academy of Sciences<br /><span class="cv-note">ML systems and AI infrastructure</span></span>
+  </div>
+  <div class="cv-item">
+    <span class="cv-year">2021 – 2025</span>
+    <span class="cv-body"><strong>B.E. in Computer Science</strong><br />Jilin University<br /><span class="cv-note">Changchun, China</span></span>
+  </div>
+</div>
 
-- [GitHub](https://github.com/RuixiZhang03) — code, projects, and ongoing interests
-- [Email](mailto:zhangruixi0906@outlook.com) — zhangruixi0906@outlook.com
+## Experience
 
-This site is built with [Astro](https://astro.build/) and hosted on GitHub Pages.
+<div class="cv-list">
+  <div class="cv-item">
+    <span class="cv-year">2025 – 2026</span>
+    <span class="cv-body"><strong>AI Infrastructure Intern</strong>, Cambricon<br /><span class="cv-note">Tooling around accelerator clusters and operator scheduling</span></span>
+  </div>
+</div>
+
+## Notes
+
+I write here when a reading or an experiment leaves something worth keeping. The notes tend to be about kernels, schedulers and compilers, and they are meant to be useful to whoever hits the same wall next — including me, six months later.
+
+[Read the notes →](/posts)
