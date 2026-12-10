@@ -49,9 +49,11 @@
 }
 
 :root {
+  /* One family for everything: hierarchy comes from weight and tracking. */
   --font-display:
-    "Instrument Serif", "Songti SC", "STSong", "Source Han Serif SC",
-    "Noto Serif SC", Georgia, serif;
+    "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC",
+    sans-serif;
   --font-sans:
     "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
     "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC",

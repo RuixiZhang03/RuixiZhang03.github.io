@@ -28,10 +28,10 @@ src/
 │   └── pages/about.md    # About 页正文（可用 HTML 片段，如 .cv-list）
 ├── data/site.ts          # 首页文案：名字、身份、Affiliation / Based in / Email / GitHub
 ├── pages/
-│   ├── index.astro       # 首页：双栏 hero + Writing 列表 + Say hello
+│   ├── index.astro       # 首页：只有名字 + 一行说明 + Notes 列表（个人信息在 About）
 │   ├── about.astro       # About：学术主页版式（左正文 + 右侧栏）
 │   ├── posts/[...page].astro        # Writing 列表 + 内联搜索
-│   └── posts/[...slug]/index.astro  # 文章页（目录、阅读进度、代码复制、图片灯箱）
+│   └── posts/[...slug]/index.astro  # 文章页（右侧信息栏、阅读进度、代码复制、图片灯箱）
 ├── styles/
 │   ├── theme.css         # 设计 token：纸色、墨色、赭红强调色、容器宽度
 │   ├── global.css        # 布局与组件样式
@@ -74,7 +74,7 @@ draft: false
 
 - 颜色、字体、间距全走 `theme.css` 里的 CSS 变量，别在组件里写死颜色
 - 强调色只有一支：赭红 `--accent`，亮暗各一套
-- 字体自托管：正文 Instrument Sans，标题 Instrument Serif，等宽标签 Google Sans Code；中文回退宋体 / 苹方
+- 字体自托管：全站只用 Instrument Sans（标题与正文同一套，靠字重和字距拉层次），等宽标签用 Google Sans Code；中文回退苹方 / 思源黑体
 - 顶部导航当前项那条手写感下划线（`IconUnderline.svg` + `.nav-underline`）是刻意保留的，改版别删
 - 宽度靠两个变量控制"平铺"程度：容器 `--w-wide: 1240px`，正文栏 `--w-text`
 

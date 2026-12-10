@@ -27,8 +27,8 @@ let fontCache: SatoriOptions["fonts"] | null = null;
 async function loadFonts() {
   if (fontCache) return fontCache;
 
-  const [serif, mono, monoBold] = await Promise.all([
-    readFile("src/assets/fonts/InstrumentSerif-Regular.ttf").then(
+  const [sans, mono, monoBold] = await Promise.all([
+    readFile("src/assets/fonts/InstrumentSans-SemiBold.ttf").then(
       toArrayBuffer
     ),
     readFile("src/assets/fonts/GoogleSansCode-Regular.ttf").then(toArrayBuffer),
@@ -37,9 +37,9 @@ async function loadFonts() {
 
   fontCache = [
     {
-      name: "Instrument Serif",
-      data: serif,
-      weight: 400 as const,
+      name: "Instrument Sans",
+      data: sans,
+      weight: 600 as const,
       style: "normal" as const,
     },
     {
@@ -118,10 +118,11 @@ export async function renderOgCard({
             type: "div",
             props: {
               style: {
-                fontFamily: "Instrument Serif",
-                fontSize: 132,
-                lineHeight: 0.98,
-                letterSpacing: "-0.02em",
+                fontFamily: "Instrument Sans",
+                fontWeight: 600,
+                fontSize: 118,
+                lineHeight: 1,
+                letterSpacing: "-0.035em",
                 maxHeight: "320px",
                 overflow: "hidden",
               },

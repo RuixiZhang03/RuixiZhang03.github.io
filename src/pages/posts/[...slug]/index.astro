@@ -146,36 +146,43 @@ const ogImage = ogImageUrl
         </article>
 
         <div class="article-foot">
-          <div class="article-foot-row">
-            <ul class="tag-list">
-              {
-                tags.map(tag => (
-                  <Tag tag={slugifyStr(tag)} tagName={tag} size="sm" />
-                ))
-              }
-            </ul>
-            <ShareLinks />
-          </div>
           <EditPost {hideEditPost} {post} />
         </div>
 
         <AdjacentPostNav {prevPost} {nextPost} />
       </div>
 
-      {
-        tocHeadings.length > 1 && (
-          <aside class="toc" aria-label="On this page">
-            <p class="toc-label">On this page</p>
-            <ul>
-              {tocHeadings.map(heading => (
-                <li class={`depth-${heading.depth}`}>
-                  <a href={`#${heading.slug}`}>{heading.text}</a>
-                </li>
-              ))}
-            </ul>
-          </aside>
-        )
-      }
+      <aside class="article-rail" aria-label="Article details">
+        <div class="rail-block">
+          <p class="rail-label">Filed under</p>
+          <ul class="tag-list">
+            {
+              tags.map(tag => (
+                <Tag tag={slugifyStr(tag)} tagName={tag} size="sm" />
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="rail-block">
+          <ShareLinks />
+        </div>
+
+        {
+          tocHeadings.length > 1 && (
+            <div class="rail-block toc">
+              <p class="rail-label">On this page</p>
+              <ul>
+                {tocHeadings.map(heading => (
+                  <li class={`depth-${heading.depth}`}>
+                    <a href={`#${heading.slug}`}>{heading.text}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+      </aside>
     </div>
 
     <BackToTopButton />

@@ -7,86 +7,44 @@ import Footer from "@/components/Footer.astro";
 import Card from "@/components/Card.astro";
 import { getSortedPosts } from "@/utils/getSortedPosts";
 import config from "@/config";
-import { profile, facts, closing } from "@/data/site";
+import { profile } from "@/data/site";
 
 const locale = Astro.currentLocale ?? config.site.lang;
 const posts = getSortedPosts(
   await getCollection("posts", ({ data }) => !data.draft)
 );
-const shown = posts.slice(0, 3);
+const shown = posts.slice(0, 8);
 
 const postsUrl = getRelativeLocaleUrl(locale, "posts");
 const aboutUrl = getRelativeLocaleUrl(locale, "about");
+const archiveUrl = getRelativeLocaleUrl(locale, "archives");
+const tagsUrl = getRelativeLocaleUrl(locale, "tags");
 ---
 
 <Layout
-  title={`${profile.name} — ${profile.role}`}
+  title={`${profile.name} — notes on ML systems`}
   description={config.site.description}
 >
   <Header />
 
   <main id="main-content" class="wrap home">
-    <!-- Hero -->
-    <section class="hero">
-      <div class="hero-main">
-        <p class="eyebrow hero-eyebrow">{profile.kicker}</p>
-        <h1 class="hero-title">
-          {profile.name}
-          <span class="hero-cn">{profile.nameCn}</span>
-        </h1>
-        {profile.lede.map(paragraph => <p class="hero-lede">{paragraph}</p>)}
-        <ul class="hero-actions">
-          <li>
-            <a class="action-link primary" href={postsUrl}>
-              Read the writing <span class="arrow">&rarr;</span>
-            </a>
-          </li>
-          <li>
-            <a
-              class="action-link"
-              href={profile.github}
-              target="_blank"
-              rel="noreferrer"
-            >
-              GitHub <span class="arrow">&#8599;</span>
-            </a>
-          </li>
-          <li>
-            <a class="action-link" href={aboutUrl}>About</a>
-          </li>
-        </ul>
+    <header class="home-head">
+      <h1 class="home-name">{profile.name}</h1>
+      <p class="home-tagline">
+        {profile.tagline}
+        <a class="home-more" href={aboutUrl}>About&nbsp;&rarr;</a>
+      </p>
+    </header>
+
+    <section class="feed" aria-labelledby="feed-title">
+      <div class="feed-head">
+        <h2 class="feed-title" id="feed-title">Notes</h2>
+        <span class="feed-count">
+          {posts.length}
+          {posts.length === 1 ? "entry" : "entries"}
+        </span>
       </div>
 
-      <aside class="hero-panel" aria-label="Quick facts">
-        <ul class="panel-list">
-          {
-            facts.map(fact => (
-              <li class="panel-row">
-                <span class="panel-label">{fact.label}</span>
-                <span class="panel-value">
-                  {fact.href ? (
-                    <a href={fact.href}>{fact.value}</a>
-                  ) : (
-                    fact.value
-                  )}
-                </span>
-              </li>
-            ))
-          }
-        </ul>
-      </aside>
-    </section>
-
-    <!-- Writing -->
-    <section class="section" aria-labelledby="writing-title">
-      <div class="section-head">
-        <h2 class="section-title" id="writing-title">
-          <span class="section-num">01</span>Writing
-        </h2>
-        <a class="section-link" href={postsUrl}>
-          All posts <span class="arrow">&#8599;</span>
-        </a>
-      </div>
       {
         shown.length > 0 ? (
           <ul class="post-list">
@@ -100,19 +58,15 @@ const aboutUrl = getRelativeLocaleUrl(locale, "about");
           </p>
         )
       }
-    </section>
 
-    <!-- Closing -->
-    <section class="closing" aria-labelledby="closing-title">
-      <div class="closing-inner">
-        <h2 id="closing-title">{closing.heading}</h2>
-        <div>
-          <p>{closing.body}</p>
-          <a class="mail-link" href={`mailto:${profile.email}`}
-            >{profile.email}</a
-          >
-        </div>
-      </div>
+      <nav class="feed-links" aria-label="More">
+        <a href={postsUrl}>
+          All notes <span class="arrow">&rarr;</span>
+        </a>
+        <a href={archiveUrl}>Archive</a>
+        <a href={tagsUrl}>Topics</a>
+        <a href={getRelativeLocaleUrl(locale, "rss.xml")}>RSS</a>
+      </nav>
     </section>
   </main>
 
