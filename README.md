@@ -29,7 +29,7 @@ src/
 ├── data/site.ts          # 首页文案：名字、身份、Affiliation / Based in / Email / GitHub
 ├── pages/
 │   ├── index.astro       # 首页：只有名字 + 一行说明 + Notes 列表（个人信息在 About）
-│   ├── about.astro       # About：学术主页版式（左正文 + 右侧栏）
+│   ├── about.astro       # About：学术主页版式（左侧目录 + 正文 + 右侧信息栏）
 │   ├── posts/[...page].astro        # Writing 列表 + 内联搜索
 │   └── posts/[...slug]/index.astro  # 文章页（右侧信息栏、阅读进度、代码复制、图片灯箱）
 ├── styles/

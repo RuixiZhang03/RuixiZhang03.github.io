@@ -16,7 +16,10 @@ if (!about) {
   );
 }
 
-const { Content } = await render(about);
+const { Content, headings } = await render(about);
+const sections = headings.filter(heading => heading.depth === 2);
+const sectionLabel = (text: string) =>
+  text.toLowerCase() === "research interests" ? "Interests" : text;
 const locale = Astro.currentLocale ?? config.site.lang;
 ---
 
@@ -54,6 +57,19 @@ const locale = Astro.currentLocale ?? config.site.lang;
     </header>
 
     <div class="academic-body">
+      <nav class="page-rail" aria-label="On this page">
+        <p class="page-rail-label">Contents</p>
+        <ul>
+          {
+            sections.map(section => (
+              <li>
+                <a href={`#${section.slug}`}>{sectionLabel(section.text)}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
       <article class="prose academic-prose">
         <Content />
       </article>
@@ -85,6 +101,77 @@ const locale = Astro.currentLocale ?? config.site.lang;
   </main>
 
   <Footer />
+
+  <script>
+    /* Highlight the section currently in view in the left rail. */
+    function initAboutRail() {
+      const links = Array.from(
+        document.querySelectorAll<HTMLAnchorElement>(".page-rail a")
+      );
+      if (links.length === 0) return;
+
+      const byId = new Map<string, HTMLAnchorElement>();
+      for (const link of links) {
+        const id = decodeURIComponent(link.hash.replace(/^#/, ""));
+        if (id) byId.set(id, link);
+      }
+
+      const targets = Array.from(
+        document.querySelectorAll<HTMLElement>(".academic-prose h2")
+      ).filter(heading => byId.has(heading.id));
+
+      if (targets.length === 0) return;
+
+      const setActive = (id: string) => {
+        for (const link of links) link.removeAttribute("aria-current");
+        byId.get(id)?.setAttribute("aria-current", "true");
+      };
+
+      let suppressUntil = 0;
+
+      const update = () => {
+        if (Date.now() < suppressUntil) return;
+        const line = window.scrollY + window.innerHeight * 0.3;
+        let current = targets[0].id;
+        for (const target of targets) {
+          if (target.getBoundingClientRect().top + window.scrollY <= line) {
+            current = target.id;
+          }
+        }
+        setActive(current);
+      };
+
+      /* A click should light up what was clicked, even if the page ends up
+         clamped at the bottom and the section never reaches the reading line. */
+      for (const link of links) {
+        link.addEventListener("click", () => {
+          setActive(decodeURIComponent(link.hash.replace(/^#/, "")));
+          suppressUntil = Date.now() + 400;
+        });
+      }
+
+      window.addEventListener("scroll", update, { passive: true });
+      window.addEventListener("resize", update);
+      update();
+    }
+
+    /* Landing on /about/#education should actually scroll there. */
+    function jumpToHash() {
+      if (!location.hash) return;
+      const target = document.getElementById(
+        decodeURIComponent(location.hash.slice(1))
+      );
+      if (!target) return;
+      requestAnimationFrame(() =>
+        target.scrollIntoView({ behavior: "auto", block: "start" })
+      );
+    }
+
+    jumpToHash();
+    document.addEventListener("astro:page-load", jumpToHash);
+    initAboutRail();
+    document.addEventListener("astro:page-load", initAboutRail);
+  </script>
 </Layout>
 
 <style>
@@ -152,13 +239,58 @@ const locale = Astro.currentLocale ?? config.site.lang;
 
   .academic-body {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 16rem;
-    gap: 0 clamp(2rem, 5vw, 4.5rem);
+    grid-template-columns: 10.5rem minmax(0, 1fr) 14rem;
+    gap: 0 clamp(1.75rem, 3vw, 2.75rem);
     padding-top: clamp(1.75rem, 3vw, 2.5rem);
   }
 
+  /* Left rail: a single hand-placed rule with the section list sitting on it. */
+  .page-rail {
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+    align-self: start;
+    padding-left: 1.1rem;
+    border-left: 1px solid var(--line-strong);
+  }
+
+  .page-rail-label {
+    margin: 0 0 0.85rem;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted-ink);
+  }
+
+  .page-rail ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .page-rail a {
+    display: block;
+    padding: 0.3rem 0;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    color: var(--muted-ink);
+    transition: color 0.16s ease;
+  }
+
+  .page-rail a:hover {
+    color: var(--ink);
+  }
+
+  .page-rail a[aria-current="true"] {
+    color: var(--ink);
+    font-weight: 550;
+  }
+
   .academic-prose {
-    max-width: 42rem;
+    max-width: 44rem;
   }
 
   .academic-side {
@@ -200,6 +332,27 @@ const locale = Astro.currentLocale ?? config.site.lang;
     font-size: 0.66rem;
     letter-spacing: 0.06em;
     color: var(--muted-ink);
+  }
+
+  @media (max-width: 1100px) {
+    .academic-body {
+      grid-template-columns: minmax(0, 1fr) 14rem;
+      gap: 0 2rem;
+    }
+    .page-rail {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      position: static;
+      padding: 0 0 1.1rem;
+      margin-bottom: 1.5rem;
+      border-left: 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .page-rail ul {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 0.25rem 1.25rem;
+    }
   }
 
   @media (max-width: 1024px) {
