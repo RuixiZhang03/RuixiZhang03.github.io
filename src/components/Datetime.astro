@@ -10,6 +10,7 @@ dayjs.extend(timezone);
 type Props = {
   class?: string;
   size?: "sm" | "lg";
+  format?: string;
   pubDatetime: string | Date;
   timezone?: string;
   modDatetime?: string | Date | null;
@@ -19,6 +20,7 @@ const {
   pubDatetime,
   modDatetime,
   class: className = "",
+  format = "YYYY.MM.DD",
   timezone: postTimezone,
 } = Astro.props;
 
@@ -28,7 +30,7 @@ const datetime = dayjs(isModified ? modDatetime : pubDatetime).tz(
   postTimezone ?? config.site.timezone
 );
 
-const date = datetime.format("YYYY.MM.DD");
+const date = datetime.format(format);
 ---
 
 <time

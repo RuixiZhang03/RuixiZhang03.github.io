@@ -14,6 +14,7 @@ import ShareLinks from "./_components/ShareLinks.astro";
 import BackButton from "./_components/BackButton.astro";
 import BackToTopButton from "./_components/BackToTopButton.astro";
 import AdjacentPostNav from "./_components/AdjacentPostNav.astro";
+import PageRail from "@/components/PageRail.astro";
 import config from "@/config";
 
 export async function getStaticPaths() {
@@ -139,7 +140,20 @@ const ogImage = ogImageUrl
       {description && <p class="article-desc">{description}</p>}
     </header>
 
-    <div class="wrap article-shell">
+    <div
+      class:list={[
+        "wrap article-shell",
+        { "has-rail": tocHeadings.length > 1 },
+      ]}
+    >
+      <PageRail
+        items={tocHeadings.map(heading => ({
+          id: heading.slug,
+          label: heading.text,
+          depth: heading.depth,
+        }))}
+      />
+
       <div class="article-body">
         <article id="article" class="prose">
           <Content />
@@ -167,21 +181,6 @@ const ogImage = ogImageUrl
         <div class="rail-block">
           <ShareLinks />
         </div>
-
-        {
-          tocHeadings.length > 1 && (
-            <div class="rail-block toc">
-              <p class="rail-label">On this page</p>
-              <ul>
-                {tocHeadings.map(heading => (
-                  <li class={`depth-${heading.depth}`}>
-                    <a href={`#${heading.slug}`}>{heading.text}</a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )
-        }
       </aside>
     </div>
 
@@ -201,53 +200,6 @@ const ogImage = ogImageUrl
 </style>
 
 <script>
-  /* ----------------------------------------------------------------
-     Table of contents scroll-spy
-     ---------------------------------------------------------------- */
-  let tocObserver: IntersectionObserver | null = null;
-
-  function initToc() {
-    tocObserver?.disconnect();
-    tocObserver = null;
-
-    const links = Array.from(
-      document.querySelectorAll<HTMLAnchorElement>(".toc a")
-    );
-    if (links.length === 0) return;
-
-    const byId = new Map<string, HTMLAnchorElement>();
-    for (const link of links) {
-      const id = decodeURIComponent(link.hash.replace(/^#/, ""));
-      if (id) byId.set(id, link);
-    }
-
-    const headings = Array.from(
-      document.querySelectorAll<HTMLElement>("#article h2, #article h3")
-    ).filter(heading => byId.has(heading.id));
-
-    if (headings.length === 0) return;
-
-    const setActive = (id: string) => {
-      for (const link of links) link.classList.remove("active");
-      byId.get(id)?.classList.add("active");
-    };
-
-    tocObserver = new IntersectionObserver(
-      entries => {
-        const visible = entries
-          .filter(entry => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible.length > 0) setActive(visible[0].target.id);
-      },
-      { rootMargin: "-88px 0px -65% 0px", threshold: 0 }
-    );
-
-    for (const heading of headings) tocObserver.observe(heading);
-  }
-
-  document.addEventListener("astro:page-load", initToc);
-  initToc();
-
   /* ----------------------------------------------------------------
      Reading progress bar
      ---------------------------------------------------------------- */

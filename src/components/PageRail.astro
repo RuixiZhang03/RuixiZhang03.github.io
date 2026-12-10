@@ -1,0 +1,96 @@
+---
+type Item = { id: string; label: string; depth?: number };
+
+type Props = {
+  items: Item[];
+  label?: string;
+};
+
+const { items, label = "Contents" } = Astro.props;
+---
+
+{
+  items.length > 1 && (
+    <nav class="page-rail" aria-label="On this page">
+      <p class="page-rail-label">{label}</p>
+      <ul>
+        {items.map(item => (
+          <li>
+            <a href={`#${item.id}`} data-depth={item.depth ?? 2}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+<script>
+  /* Highlight whichever section is currently being read. */
+  function initPageRail() {
+    const links = Array.from(
+      document.querySelectorAll<HTMLAnchorElement>(".page-rail a")
+    );
+    if (links.length === 0) return;
+
+    const byId = new Map<string, HTMLAnchorElement>();
+    for (const link of links) {
+      const id = decodeURIComponent(link.hash.replace(/^#/, ""));
+      if (id) byId.set(id, link);
+    }
+
+    const targets = Array.from(
+      document.querySelectorAll<HTMLElement>("main h2, main h3")
+    ).filter(heading => byId.has(heading.id));
+
+    if (targets.length === 0) return;
+
+    const setActive = (id: string) => {
+      for (const link of links) link.removeAttribute("aria-current");
+      byId.get(id)?.setAttribute("aria-current", "true");
+    };
+
+    let suppressUntil = 0;
+
+    const update = () => {
+      if (Date.now() < suppressUntil) return;
+      const line = window.scrollY + window.innerHeight * 0.3;
+      let current = targets[0].id;
+      for (const target of targets) {
+        if (target.getBoundingClientRect().top + window.scrollY <= line) {
+          current = target.id;
+        }
+      }
+      setActive(current);
+    };
+
+    for (const link of links) {
+      link.addEventListener("click", () => {
+        setActive(decodeURIComponent(link.hash.replace(/^#/, "")));
+        suppressUntil = Date.now() + 400;
+      });
+    }
+
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+  }
+
+  /* Landing on /page/#section should actually scroll there. */
+  function jumpToHash() {
+    if (!location.hash) return;
+    const target = document.getElementById(
+      decodeURIComponent(location.hash.slice(1))
+    );
+    if (!target) return;
+    requestAnimationFrame(() =>
+      target.scrollIntoView({ behavior: "auto", block: "start" })
+    );
+  }
+
+  initPageRail();
+  jumpToHash();
+  document.addEventListener("astro:page-load", initPageRail);
+  document.addEventListener("astro:page-load", jumpToHash);
+</script>

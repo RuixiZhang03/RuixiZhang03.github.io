@@ -6,9 +6,10 @@ import Header from "@/components/Header.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import Main from "@/components/Main.astro";
 import Footer from "@/components/Footer.astro";
-import Card from "@/components/Card.astro";
+import Datetime from "@/components/Datetime.astro";
 import { postFilter } from "@/utils/postFilter";
-import { getPostsByGroupCondition } from "./_utils/getPostsByGroupCondition";
+import { getPostUrl } from "@/utils/getPostPaths";
+import { toTransitionName } from "@/utils/toTransitionName";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
 
@@ -22,11 +23,25 @@ if (!config.features.showArchives && notFoundUrl) {
 
 const t = useTranslations(locale);
 
-const posts = await getCollection("posts");
-const filteredPosts = posts.filter(postFilter);
-const monthFormatter = new Intl.DateTimeFormat(locale, { month: "long" });
-const firstYear = filteredPosts.length
-  ? Math.min(...filteredPosts.map(post => post.data.pubDatetime.getFullYear()))
+const posts = (await getCollection("posts")).filter(postFilter);
+
+const byYear = new Map<number, typeof posts>();
+for (const post of posts) {
+  const year = post.data.pubDatetime.getFullYear();
+  byYear.set(year, [...(byYear.get(year) ?? []), post]);
+}
+
+const years = [...byYear.entries()]
+  .sort(([a], [b]) => b - a)
+  .map(([year, group]) => [
+    year,
+    group.sort(
+      (a, b) => b.data.pubDatetime.getTime() - a.data.pubDatetime.getTime()
+    ),
+  ]) as [number, typeof posts][];
+
+const firstYear = years.length
+  ? years[years.length - 1][0]
   : new Date().getFullYear();
 ---
 
@@ -38,55 +53,48 @@ const firstYear = filteredPosts.length
   <Main
     pageTitle={t.pages.archivesTitle}
     pageDesc={t.pages.archivesDesc}
-    kicker={`${filteredPosts.length} ${filteredPosts.length === 1 ? "note" : "notes"} since ${firstYear}`}
+    kicker={`${posts.length} ${posts.length === 1 ? "note" : "notes"} since ${firstYear}`}
   >
-    {
-      Object.entries(
-        getPostsByGroupCondition(filteredPosts, post =>
-          post.data.pubDatetime.getFullYear()
-        )
-      )
-        .sort(([yearA], [yearB]) => Number(yearB) - Number(yearA))
-        .map(([year, yearGroup]) => (
-          <section class="archive-year">
-            <h2>
+    <div class="timeline">
+      {
+        years.map(([year, group]) => (
+          <section class="timeline-year">
+            <h2 class="timeline-year-num">
               {year}
-              <sup>{yearGroup.length}</sup>
+              <sup>{String(group.length).padStart(2, "0")}</sup>
             </h2>
-            {Object.entries(
-              getPostsByGroupCondition(
-                yearGroup,
-                post => post.data.pubDatetime.getMonth() + 1
-              )
-            )
-              .sort(([monthA], [monthB]) => Number(monthB) - Number(monthA))
-              .map(([month, monthGroup]) => (
-                <div class="archive-month">
-                  <span>
-                    {monthFormatter.format(
-                      new Date(2000, Number(month) - 1, 1)
+
+            <ul class="timeline-list">
+              {group.map(post => (
+                <li class="timeline-item">
+                  <Datetime
+                    class="timeline-date"
+                    format="MM.DD"
+                    pubDatetime={post.data.pubDatetime}
+                    modDatetime={post.data.modDatetime}
+                    timezone={post.data.timezone}
+                  />
+                  <a
+                    class="timeline-link"
+                    href={getPostUrl(post.id, post.filePath, locale)}
+                  >
+                    <span
+                      class="timeline-title"
+                      style={{ viewTransitionName: toTransitionName(post.id) }}
+                    >
+                      {post.data.title}
+                    </span>
+                    {post.data.description && (
+                      <span class="timeline-desc">{post.data.description}</span>
                     )}
-                  </span>
-                  <ul class="post-list">
-                    {monthGroup
-                      .sort(
-                        (a, b) =>
-                          Math.floor(
-                            new Date(b.data.pubDatetime).getTime() / 1000
-                          ) -
-                          Math.floor(
-                            new Date(a.data.pubDatetime).getTime() / 1000
-                          )
-                      )
-                      .map(data => (
-                        <Card {...data} showDate={false} />
-                      ))}
-                  </ul>
-                </div>
+                  </a>
+                </li>
               ))}
+            </ul>
           </section>
         ))
-    }
+      }
+    </div>
   </Main>
 
   <Footer />
