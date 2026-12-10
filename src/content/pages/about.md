@@ -31,7 +31,7 @@ I care about what happens below the model API: how an attention kernel is tiled,
 <div class="cv-list">
   <div class="cv-item">
     <span class="cv-year">2025 – 2026</span>
-    <span class="cv-body"><strong>AI Infrastructure Intern</strong>, Cambricon<br /><span class="cv-note">Tooling around accelerator clusters and operator scheduling</span></span>
+    <span class="cv-body"><strong>Attention Operator Team Intern</strong>, Cambricon</span>
   </div>
 </div>
 
