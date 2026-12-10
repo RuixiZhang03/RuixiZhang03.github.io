@@ -1,6 +1,6 @@
 ---
 title: "About"
-description: "Ruixi Zhang is a master's student at the Institute of Computing Technology, Chinese Academy of Sciences, working on GPU kernels, cluster scheduling and ML systems."
+description: "Ruixi Zhang is a master's student at the Institute of Computing Technology, Chinese Academy of Sciences, working on attention kernels, compilers and ML systems."
 ---
 
 I'm a second-year master's student in computer science at the **Institute of Computing Technology, Chinese Academy of Sciences**, in Beijing. Before that I studied computer science at **Jilin University**.
@@ -10,7 +10,6 @@ I care about what happens below the model API: how an attention kernel is tiled,
 ## Research interests
 
 - **GPU kernels and attention** — tiling, memory hierarchy, and FlashAttention-style kernels.
-- **Cluster scheduling** — Slurm-based GPU clusters, operator scheduling, and contention for the same silicon.
 - **Compilers and code generation** — how DSLs lower to hardware, and where that lowering drops performance.
 
 ## Education
