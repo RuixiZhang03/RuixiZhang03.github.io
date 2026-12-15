@@ -1,5 +1,5 @@
 ---
-// Search lives inline on the Writing index now. This stub keeps old /search
+// Search lives inline on the Notes index now. This stub keeps old /search
 // links (bookmarks, search-engine results) from dead-ending.
 import Layout from "@/layouts/Layout.astro";
 import config from "@/config";
@@ -9,14 +9,14 @@ const target = "/posts/";
 
 <Layout
   title={`Search | ${config.site.title}`}
-  description="Search is on the writing index."
+  description="Search is on the notes index."
 >
   <meta http-equiv="refresh" content={`0; url=${target}`} />
   <main id="main-content" class="wrap page">
-    <p class="page-kicker">Redirecting</p>
+    <p class="eyebrow">Redirecting</p>
     <h1 class="page-title">Search moved</h1>
-    <p class="page-lede">
-      Search now sits at the top of the <a href={target}>writing index</a>.
+    <p class="page-desc">
+      Search now sits at the top of the <a href={target}>notes index</a>.
     </p>
   </main>
 </Layout>

@@ -1,8 +1,8 @@
 /**
  * Single source of truth for the personal bits.
  *
- * The home page only uses `name` and `tagline` now — it is a blog index, not a
- * landing page. Everything longer lives on the About page.
+ * The home page shows the name, role, affiliation and tagline — the rest
+ * lives on the About page.
  */
 
 export const profile = {

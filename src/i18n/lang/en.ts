@@ -3,8 +3,8 @@ import type { UIStrings } from "../types";
 export default {
   nav: {
     home: "Home",
-    posts: "Writing",
-    tags: "Tags",
+    posts: "Notes",
+    tags: "Topics",
     about: "About",
     archives: "Archive",
     search: "Search",
@@ -38,15 +38,15 @@ export default {
     allRightsReserved: "All rights reserved.",
   },
   pages: {
-    tagTitle: "Tag",
+    tagTitle: "Topic",
     tagDesc: "Notes tagged",
 
-    tagsTitle: "Tags",
+    tagsTitle: "Topics",
     tagsDesc: "Topics I keep coming back to.",
 
-    postsTitle: "Writing",
+    postsTitle: "Notes",
     postsDesc:
-      "Notes on kernels, schedulers, compilers and whatever else I am trying to understand.",
+      "Kernels, schedulers, compilers, and whatever else I am trying to understand.",
 
     archivesTitle: "Archive",
     archivesDesc: "Everything published here, newest first.",
@@ -59,6 +59,8 @@ export default {
     openMenu: "Open menu",
     closeMenu: "Close menu",
     toggleTheme: "Toggle theme",
+    switchToLight: "Switch to light theme",
+    switchToDark: "Switch to dark theme",
     searchPlaceholder: "Search posts...",
     noResults: "No results found",
     goToPreviousPage: "Go to previous page",

@@ -16,6 +16,11 @@
   margin-top: 0;
 }
 
+/* Chinese paragraphs need slightly more leading than the Latin default. */
+:lang(zh) .prose {
+  line-height: 1.85;
+}
+
 .prose p {
   margin: 0 0 1.35em;
 }

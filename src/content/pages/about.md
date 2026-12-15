@@ -3,7 +3,7 @@ title: "About"
 description: "Ruixi Zhang is a master's student at the Institute of Computing Technology, Chinese Academy of Sciences, working on attention kernels, compilers and ML systems."
 ---
 
-I'm a second-year master's student in computer science at the **Institute of Computing Technology, Chinese Academy of Sciences**, in Beijing. Before that I studied computer science at **Jilin University**.
+I'm an M.S. student in computer science at the **Institute of Computing Technology, Chinese Academy of Sciences**, in Beijing (2025–2028). Before that I studied software engineering at **Jilin University**.
 
 I care about what happens below the model API: how an attention kernel is tiled, why a job waits three hours in a scheduler queue, where generated code loses a fifth of its throughput. My work sits between a paper's idea and a machine that actually runs it.
 
@@ -21,7 +21,7 @@ I care about what happens below the model API: how an attention kernel is tiled,
   </div>
   <div class="cv-item">
     <span class="cv-year">2021 – 2025</span>
-    <span class="cv-body"><strong>B.E. in Computer Science</strong><br />Jilin University<br /><span class="cv-note">Changchun, China</span></span>
+    <span class="cv-body"><strong>B.E. in Software Engineering</strong><br />Jilin University<br /><span class="cv-note">Changchun, China</span></span>
   </div>
 </div>
 

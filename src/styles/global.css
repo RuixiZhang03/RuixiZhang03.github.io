@@ -160,7 +160,7 @@
 
 .brand-mark {
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.72rem;
   font-weight: 500;
   letter-spacing: 0.08em;
   color: var(--accent);
@@ -297,32 +297,50 @@
   letter-spacing: -0.03em;
 }
 
+.home-role {
+  margin: 0.55rem 0 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
 .home-tagline {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.5rem 1.25rem;
-  margin: 0.85rem 0 0;
+  margin: 0.4rem 0 0;
   max-width: 46rem;
   font-size: 1rem;
   color: var(--muted-ink);
 }
 
-.home-more {
+.home-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.35rem;
+  margin-top: 1rem;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ink);
-  border-bottom: 1px solid var(--line-strong);
+  color: var(--muted-ink);
+}
+.home-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border-bottom: 1px solid transparent;
   padding-bottom: 2px;
   transition:
     color 0.18s ease,
     border-color 0.18s ease;
 }
-.home-more:hover {
+.home-links a:hover {
   color: var(--accent);
   border-color: var(--accent);
+}
+.home-links .arrow {
+  transition: transform 0.2s ease;
+}
+.home-links a:hover .arrow {
+  transform: translateX(3px);
 }
 
 .feed {
@@ -342,7 +360,7 @@
 .feed-title {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -351,7 +369,7 @@
 
 .feed-count {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted-ink);
@@ -416,7 +434,7 @@
 
 .section-num {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   letter-spacing: 0.1em;
   color: var(--accent);
   transform: translateY(-0.35em);
@@ -500,7 +518,7 @@
   gap: 0.3rem 0.75rem;
   margin: 0.6rem 0 0;
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.74rem;
   letter-spacing: 0.08em;
   color: var(--muted-ink);
 }
@@ -582,14 +600,14 @@
   border: 1px solid var(--line);
   border-radius: 3px;
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.74rem;
   color: var(--muted-ink);
 }
 
 .search-status {
   margin: 0.9rem 0 0;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted-ink);
@@ -714,7 +732,7 @@
   padding: 0;
   list-style: none;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted-ink);
@@ -820,9 +838,38 @@
   letter-spacing: -0.04em;
   color: var(--accent);
 }
-.notfound p {
+.notfound .eyebrow {
+  margin: 0 0 1rem;
+}
+.notfound p:not(.notfound-code):not(.eyebrow) {
   margin: 1rem 0 2rem;
   color: var(--muted-ink);
+}
+
+.action-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  transition:
+    color 0.18s ease,
+    border-color 0.18s ease;
+}
+.action-link:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.action-link .arrow {
+  transition: transform 0.2s ease;
+}
+.action-link:hover .arrow {
+  transform: translateX(3px);
 }
 
 /* Archives */
@@ -859,7 +906,7 @@
   align-self: flex-start;
   margin-top: 0.3rem;
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   line-height: 1;
   letter-spacing: 0.08em;
   color: var(--muted-ink);
@@ -886,12 +933,12 @@
   content: "";
   position: absolute;
   left: -1.9rem;
-  top: 1.25rem;
-  width: 7px;
-  height: 7px;
+  top: 1.2rem;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   background: var(--paper);
-  box-shadow: inset 0 0 0 1px var(--line-strong);
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
   transform: translateX(-50%);
   transition:
     background 0.18s ease,
@@ -900,7 +947,7 @@
 
 .timeline-item:hover::before {
   background: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
 }
 
 .timeline-date {
@@ -959,7 +1006,7 @@
 .page-rail-label {
   margin: 0 0 0.85rem;
   font-family: var(--font-mono);
-  font-size: 0.64rem;
+  font-size: 0.72rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted-ink);
@@ -1010,6 +1057,20 @@
     flex-wrap: wrap;
     gap: 0.25rem 1.25rem;
   }
+}
+
+/* CJK display type: Latin tracking and tight leading make Chinese cramped. */
+:lang(zh) .home-name,
+:lang(zh) .page-title,
+:lang(zh) .article-title,
+:lang(zh) .academic-name {
+  letter-spacing: 0;
+  line-height: 1.28;
+}
+
+:lang(zh) .post-row-title,
+:lang(zh) .timeline-title {
+  letter-spacing: 0;
 }
 
 /* ==================================================================
@@ -1076,15 +1137,15 @@
 
 .article-shell {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(11rem, 13rem);
-  gap: 0 clamp(2.5rem, 4vw, 4rem);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
   align-items: start;
   padding-bottom: 2rem;
 }
 
 /* With a table of contents the shell gains a left column for it. */
 .article-shell.has-rail {
-  grid-template-columns: 10.5rem minmax(0, 1fr) minmax(10rem, 12rem);
+  grid-template-columns: 10.5rem minmax(0, 1fr);
   gap: 0 clamp(2rem, 3.5vw, 3.5rem);
 }
 
@@ -1103,42 +1164,37 @@
   display: none;
 }
 
-/* Right rail — keeps the wide container from turning into an empty void. */
-.article-rail {
-  position: sticky;
-  top: calc(var(--header-h) + 2rem);
-  align-self: start;
+.article-foot-meta {
   display: flex;
-  flex-direction: column;
-  gap: 1.6rem;
-  padding-top: 0.35rem;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem 2rem;
 }
 
-.rail-block {
+.article-foot-tags .rail-label {
+  margin-bottom: 0.55rem;
+}
+
+.article-foot-tags .tag-list {
   margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.article-foot .share-row {
+  justify-content: flex-start;
+  margin: 0;
+  padding-top: 0.1rem;
 }
 
 .rail-label {
   margin: 0 0 0.65rem;
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.72rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted-ink);
-}
-
-.article-rail .tag-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-
-.article-rail .share-row {
-  justify-content: flex-start;
-  margin: 0;
 }
 
 .toc {
@@ -1199,7 +1255,7 @@
   display: block;
   margin-bottom: 0.4rem;
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.72rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted-ink);
@@ -1218,7 +1274,7 @@
   align-items: center;
   gap: 0.6rem;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted-ink);
@@ -1288,7 +1344,7 @@ h4:hover > .heading-link {
   border-radius: 3px;
   background: var(--paper);
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.74rem;
   color: var(--muted-ink);
   opacity: 0;
   transition: opacity 0.18s ease;
@@ -1351,21 +1407,10 @@ pre:focus-within .copy-code {
   .article-shell,
   .article-shell.has-rail {
     grid-template-columns: minmax(0, 1fr);
-    max-width: calc(44rem + var(--gutter) * 2);
   }
   .page-rail {
     grid-column: 1 / -1;
     grid-row: 1;
-  }
-  .article-rail {
-    position: static;
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 1.75rem;
-    margin-top: 2.5rem;
-    padding: 1.5rem 0 0;
-    border-top: 1px solid var(--line);
-    border-left: 0;
   }
 }
 
@@ -1385,6 +1430,11 @@ pre:focus-within .copy-code {
 }
 
 @media (max-width: 620px) {
+  /* A two-row header would eat a tenth of the screen while reading,
+     so it scrolls away with the page on phones. */
+  .site-header {
+    position: static;
+  }
   .header-inner {
     display: grid;
     grid-template-columns: 1fr auto;
@@ -1448,7 +1498,7 @@ pre:focus-within .copy-code {
   padding: 0;
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
   gap: 0 3rem;
 }
 
@@ -1467,7 +1517,7 @@ pre:focus-within .copy-code {
 
 .topic-hash {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--accent);
   margin-right: 0.15rem;
 }
@@ -1479,7 +1529,7 @@ pre:focus-within .copy-code {
 .topic-count {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.72rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted-ink);

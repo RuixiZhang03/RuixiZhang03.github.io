@@ -72,6 +72,7 @@ const {
   timezone,
   tags,
   hideEditPost,
+  lang,
 } = post.data;
 
 const { Content, headings } = await render(post);
@@ -114,6 +115,7 @@ const ogImage = ogImageUrl
   canonicalURL={canonicalURL}
   pubDatetime={pubDatetime}
   modDatetime={modDatetime}
+  lang={lang}
 >
   <Header />
 
@@ -155,33 +157,29 @@ const ogImage = ogImageUrl
       />
 
       <div class="article-body">
-        <article id="article" class="prose">
+        <article id="article" class="prose" lang={lang}>
           <Content />
         </article>
 
         <div class="article-foot">
+          <div class="article-foot-meta">
+            <div class="article-foot-tags">
+              <p class="rail-label">Filed under</p>
+              <ul class="tag-list">
+                {
+                  tags.map(tag => (
+                    <Tag tag={slugifyStr(tag)} tagName={tag} size="sm" />
+                  ))
+                }
+              </ul>
+            </div>
+            <ShareLinks />
+          </div>
           <EditPost {hideEditPost} {post} />
         </div>
 
         <AdjacentPostNav {prevPost} {nextPost} />
       </div>
-
-      <aside class="article-rail" aria-label="Article details">
-        <div class="rail-block">
-          <p class="rail-label">Filed under</p>
-          <ul class="tag-list">
-            {
-              tags.map(tag => (
-                <Tag tag={slugifyStr(tag)} tagName={tag} size="sm" />
-              ))
-            }
-          </ul>
-        </div>
-
-        <div class="rail-block">
-          <ShareLinks />
-        </div>
-      </aside>
     </div>
 
     <BackToTopButton />
@@ -193,9 +191,6 @@ const ogImage = ogImageUrl
 <style>
   #main-content {
     flex: 1 0 auto;
-  }
-  .article-foot :global(.share-row) {
-    margin-left: auto;
   }
 </style>
 

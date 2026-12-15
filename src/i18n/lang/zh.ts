@@ -3,8 +3,8 @@ import type { UIStrings } from "../types";
 export default {
   nav: {
     home: "首页",
-    posts: "文章",
-    tags: "标签",
+    posts: "笔记",
+    tags: "主题",
     about: "About",
     archives: "归档",
     search: "搜索",
@@ -30,35 +30,37 @@ export default {
   home: {
     socialLinks: "社交链接",
     featured: "精选",
-    recentPosts: "最新文章",
-    allPosts: "全部文章",
+    recentPosts: "最新笔记",
+    allPosts: "全部笔记",
   },
   footer: {
     copyright: "版权所有",
     allRightsReserved: "保留所有权利。",
   },
   pages: {
-    tagTitle: "标签",
-    tagDesc: "包含该标签的所有文章",
+    tagTitle: "主题",
+    tagDesc: "包含该主题的所有笔记",
 
-    tagsTitle: "标签",
-    tagsDesc: "文章中使用过的所有标签。",
+    tagsTitle: "主题",
+    tagsDesc: "笔记里反复出现的主题。",
 
-    postsTitle: "文章",
-    postsDesc: "我发布过的所有文章。",
+    postsTitle: "笔记",
+    postsDesc: "关于内核、调度器、编译器和一切我想搞明白的东西。",
 
     archivesTitle: "归档",
-    archivesDesc: "我归档的所有文章。",
+    archivesDesc: "这里发布过的全部笔记，最新在前。",
 
     searchTitle: "搜索",
-    searchDesc: "搜索任意文章 …",
+    searchDesc: "搜索站点里的任意笔记 …",
   },
   a11y: {
     skipToContent: "跳到正文",
     openMenu: "打开菜单",
     closeMenu: "关闭菜单",
     toggleTheme: "切换主题",
-    searchPlaceholder: "搜索文章 …",
+    switchToLight: "切换到浅色主题",
+    switchToDark: "切换到深色主题",
+    searchPlaceholder: "搜索笔记 …",
     noResults: "没有找到结果",
     goToPreviousPage: "前往上一页",
     goToNextPage: "前往下一页",

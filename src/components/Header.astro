@@ -58,8 +58,9 @@ const items = [
           id="theme-btn"
           class="theme-toggle"
           title={t.a11y.toggleTheme}
-          aria-label="auto"
-          aria-live="polite"
+          aria-label={t.a11y.toggleTheme}
+          data-label-light={t.a11y.switchToLight}
+          data-label-dark={t.a11y.switchToDark}
         >
           <IconMoon class="moon-icon" />
           <IconSunHigh class="sun-icon" />

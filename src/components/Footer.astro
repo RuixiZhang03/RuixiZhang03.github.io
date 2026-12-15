@@ -15,7 +15,11 @@ const currentYear = new Date().getFullYear();
 const links = [
   ...config.socials.map(({ name, url }) => ({
     label:
-      name === "mail" ? "Email" : name.charAt(0).toUpperCase() + name.slice(1),
+      name === "mail"
+        ? "Email"
+        : name === "github"
+          ? "GitHub"
+          : name.charAt(0).toUpperCase() + name.slice(1),
     href: url,
   })),
   { label: "RSS", href: getRelativeLocaleUrl(locale, "rss.xml") },

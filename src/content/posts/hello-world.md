@@ -1,6 +1,7 @@
 ---
 title: "你好，世界"
 description: "新网站的第一篇文章。"
+lang: "zh"
 pubDatetime: 2026-09-26T12:00:00+08:00
 featured: true
 draft: false

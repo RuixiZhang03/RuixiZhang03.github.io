@@ -17,8 +17,6 @@ const shown = posts.slice(0, 8);
 
 const postsUrl = getRelativeLocaleUrl(locale, "posts");
 const aboutUrl = getRelativeLocaleUrl(locale, "about");
-const archiveUrl = getRelativeLocaleUrl(locale, "archives");
-const tagsUrl = getRelativeLocaleUrl(locale, "tags");
 ---
 
 <Layout
@@ -30,10 +28,13 @@ const tagsUrl = getRelativeLocaleUrl(locale, "tags");
   <main id="main-content" class="wrap home">
     <header class="home-head">
       <h1 class="home-name">{profile.name}</h1>
-      <p class="home-tagline">
-        {profile.tagline}
-        <a class="home-more" href={aboutUrl}>About&nbsp;&rarr;</a>
-      </p>
+      <p class="home-role">{profile.role} · {profile.affiliation}</p>
+      <p class="home-tagline">{profile.tagline}</p>
+      <nav class="home-links" aria-label="Links">
+        <a href={aboutUrl}>About <span class="arrow">&rarr;</span></a>
+        <a href={`mailto:${profile.email}`}>Email</a>
+        <a href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
+      </nav>
     </header>
 
     <section class="feed" aria-labelledby="feed-title">
@@ -41,7 +42,7 @@ const tagsUrl = getRelativeLocaleUrl(locale, "tags");
         <h2 class="feed-title" id="feed-title">Notes</h2>
         <span class="feed-count">
           {posts.length}
-          {posts.length === 1 ? "entry" : "entries"}
+          {posts.length === 1 ? "note" : "notes"}
         </span>
       </div>
 
@@ -63,8 +64,6 @@ const tagsUrl = getRelativeLocaleUrl(locale, "tags");
         <a href={postsUrl}>
           All notes <span class="arrow">&rarr;</span>
         </a>
-        <a href={archiveUrl}>Archive</a>
-        <a href={tagsUrl}>Topics</a>
         <a href={getRelativeLocaleUrl(locale, "rss.xml")}>RSS</a>
       </nav>
     </section>

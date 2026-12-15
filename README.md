@@ -17,7 +17,7 @@ pnpm lint
 pnpm format
 ```
 
-`pnpm build` 里的 `pagefind --site dist --force-language zh` 是必须的：不强制中文分词，中文查询一条都命中不了。索引产物会复制回 `public/pagefind/`，让 dev 模式也能搜。
+`pnpm build` 里的 `pagefind --site dist` 不再强制语言：Pagefind 会读每页的 `<html lang>`，中英文笔记可以共用一个索引。文章 frontmatter 的 `lang` 会写进 `<html lang>`，中文正文因此能拿到正确的断行和读屏语言。索引产物会复制回 `public/pagefind/`，让 dev 模式也能搜。
 
 ## 目录速查
 
@@ -26,12 +26,12 @@ src/
 ├── content/
 │   ├── posts/            # 文章（md / mdx），加一篇 = 加一个 .md
 │   └── pages/about.md    # About 页正文（可用 HTML 片段，如 .cv-list）
-├── data/site.ts          # 首页文案：名字、身份、Affiliation / Based in / Email / GitHub
+├── data/site.ts          # 首页文案：名字、身份、Affiliation、Email / GitHub、tagline
 ├── pages/
-│   ├── index.astro       # 首页：只有名字 + 一行说明 + Notes 列表（个人信息在 About）
-│   ├── about.astro       # About：学术主页版式（左侧目录 + 正文 + 右侧信息栏）
-│   ├── posts/[...page].astro        # Writing 列表 + 内联搜索
-│   └── posts/[...slug]/index.astro  # 文章页（右侧信息栏、阅读进度、代码复制、图片灯箱）
+│   ├── index.astro       # 首页：名字 + 身份 + 链接 + Notes 列表
+│   ├── about.astro       # About：学术主页版式（左侧目录 + 正文）
+│   ├── posts/[...page].astro        # Notes 列表 + 内联搜索
+│   └── posts/[...slug]/index.astro  # 文章页（文末标签/分享、阅读进度、代码复制、图片灯箱）
 ├── styles/
 │   ├── theme.css         # 设计 token：纸色、墨色、赭红强调色、容器宽度
 │   ├── global.css        # 布局与组件样式
@@ -51,6 +51,7 @@ src/
 title: "FlashAttention 的 tiling 到底省了什么"
 description: "一句话摘要，会出现在列表和分享卡片上。"
 pubDatetime: 2026-01-12T10:00:00+08:00
+lang: "zh"
 tags:
   - kernels
 featured: false
@@ -61,7 +62,8 @@ draft: false
 ```
 
 - `draft: true`：不出现在列表、RSS 和索引里
-- `featured: true`：在首页 Writing 区优先
+- `featured: true`：在首页 Notes 区优先
+- `lang`：可选 `en` / `zh`，决定页面的 `<html lang>` 与中文标题的字距、行高
 - 支持 KaTeX（`$...$` / `$$...$$`）、代码块亮暗双主题高亮、目录自动生成
 
 ## 改文案
@@ -80,7 +82,7 @@ draft: false
 
 ## 搜索
 
-搜索不在导航里，而是嵌在 Writing 列表页顶部：输入框、`/` 快捷键、`?q=` 同步。`/search` 只是一个跳到 `/posts/` 的兼容页。
+搜索不在导航里，而是嵌在 Notes 列表页顶部：输入框、`/` 快捷键、`?q=` 同步。`/search` 只是一个跳到 `/posts/` 的兼容页。
 
 ## 分享图
 

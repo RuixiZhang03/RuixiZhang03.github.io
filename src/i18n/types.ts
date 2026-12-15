@@ -56,6 +56,8 @@ export interface UIStrings {
     openMenu: string;
     closeMenu: string;
     toggleTheme: string;
+    switchToLight: string;
+    switchToDark: string;
     searchPlaceholder: string;
     noResults: string;
     goToPreviousPage: string;

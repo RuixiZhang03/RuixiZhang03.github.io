@@ -17,7 +17,8 @@ const {
   filePath,
 } = Astro.props;
 
-const { title, description, pubDatetime, modDatetime, timezone, tags } = data;
+const { title, description, pubDatetime, modDatetime, timezone, tags, lang } =
+  data;
 ---
 
 <li class="post-row">
@@ -33,10 +34,20 @@ const { title, description, pubDatetime, modDatetime, timezone, tags } = data;
       )
     }
     <div class="post-row-body">
-      <Heading class="post-row-title" transition:name={toTransitionName(id)}>
+      <Heading
+        class="post-row-title"
+        lang={lang}
+        transition:name={toTransitionName(id)}
+      >
         {title}
       </Heading>
-      {description && <p class="post-row-desc">{description}</p>}
+      {
+        description && (
+          <p class="post-row-desc" lang={lang}>
+            {description}
+          </p>
+        )
+      }
       {
         tags?.length > 0 && (
           <p class="post-row-meta">
