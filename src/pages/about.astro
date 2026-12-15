@@ -33,7 +33,7 @@ const sectionLabel = (text: string) =>
 
   <Breadcrumb />
 
-  <main id="main-content" class="wrap page">
+  <main id="main-content" class="wrap page page-about">
     <header class="academic-head">
       <div>
         <h1 class="academic-name">
@@ -72,13 +72,17 @@ const sectionLabel = (text: string) =>
 </Layout>
 
 <style>
+  .page.page-about {
+    padding-top: clamp(0.35rem, 1vw, 0.65rem);
+  }
+
   .academic-head {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
     gap: 1.5rem 2rem;
-    padding: clamp(1.5rem, 4vw, 2.5rem) 0 1.75rem;
+    padding: clamp(0.65rem, 1.5vw, 0.9rem) 0 1.5rem;
     border-bottom: 1px solid var(--line-strong);
   }
 
@@ -138,7 +142,7 @@ const sectionLabel = (text: string) =>
     display: grid;
     grid-template-columns: 10.5rem minmax(0, 1fr);
     gap: 0 clamp(1.75rem, 3vw, 2.75rem);
-    padding-top: clamp(1.75rem, 3vw, 2.5rem);
+    padding-top: clamp(1.1rem, 2vw, 1.5rem);
   }
 
   .academic-prose {
