@@ -45,9 +45,7 @@ const items = [
             aria-current={active(`/${href}`) ? "page" : undefined}
           >
             {label}
-            {active(`/${href}`) && (
-              <IconUnderline class="nav-underline" aria-hidden="true" />
-            )}
+            <IconUnderline class="nav-underline" aria-hidden="true" />
           </a>
         ))
       }
